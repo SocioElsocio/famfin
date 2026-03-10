@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAMFIN - Transacciones</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen">
+
+<!-- Header -->
+<header class="bg-zinc-900 border-b border-zinc-800 p-4">
+    <div class="container mx-auto flex justify-between items-center">
+        <h1 class="text-2xl font-bold text-emerald-500">FAMFIN</h1>
+        <nav class="space-x-4">
+            <a th:href="@{/dashboard}" class="text-zinc-400 hover:text-zinc-300">Dashboard</a>
+            <a th:href="@{/accounts}" class="text-zinc-400 hover:text-zinc-300">Cuentas</a>
+            <a th:href="@{/transactions}" class="text-emerald-400 hover:text-emerald-300">Transacciones</a>
+            <a th:href="@{/members}" class="text-zinc-400 hover:text-zinc-300">Miembros</a>
+            <form th:action="@{/logout}" method="post" class="inline">
+                <button type="submit" class="text-red-400 hover:text-red-300">Salir</button>
+            </form>
+        </nav>
+    </div>
+</header>
+
+<!-- Main Content -->
+<main class="container mx-auto p-6">
+
+    <!-- Título y Botón Añadir -->
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-3xl font-bold">Historial de Transacciones</h2>
+        <a th:href="@{/transactions/add}"
+           class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 px-4 rounded transition duration-200">
+            + Nueva Transacción
+        </a>
+    </div>
+
+    <!-- Mensajes de éxito/error -->
+    <div th:if="${success}" class="bg-emerald-900/30 border border-emerald-500 text-emerald-300 px-4 py-3 rounded mb-4" th:text="${success}"></div>
+    <div th:if="${error}" class="bg-red-900/30 border border-red-500 text-red-300 px-4 py-3 rounded mb-4" th:text="${error}"></div>
+
+    <!-- Lista de Transacciones -->
+    <div class="bg-zinc-900 border border-zinc-800 rounded-lg overflow-hidden">
+
+        <div th:if="${#lists.isEmpty(transactions)}" class="p-8 text-center">
+            <p class="text-zinc-500 mb-4">No hay transacciones registradas.</p>
+            <a th:href="@{/transactions/add}"
+               class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 px-4 rounded transition duration-200 inline-block">
+                Añadir Primera Transacción
+            </a>
+        </div>
+
+        <div th:if="${!#lists.isEmpty(transactions)}" class="divide-y divide-zinc-800">
+            <div th:each="transaction : ${transactions}" class="p-4 hover:bg-zinc-800 transition">
+                <div class="flex justify-between items-start">
+
+                    <!-- Información de la transacción -->
+                    <div class="flex-1">
+                        <div class="flex items-center mb-2">
+                            <h3 class="text-lg font-bold mr-3" th:text="${transaction.title}"></h3>
+                            <span th:if="${transaction.type.toString() == 'INCOME'}"
+                                  class="bg-emerald-900/50 text-emerald-400 px-2 py-1 rounded text-xs font-semibold">
+                                    INGRESO
+                                </span>
+                            <span th:if="${transaction.type.toString() == 'EXPENSE'}"
+                                  class="bg-red-900/50 text-red-400 px-2 py-1 rounded text-xs font-semibold">
+                                    GASTO
+                                </span>
+                        </div>
+
+                        <div class="text-sm text-zinc-400 space-y-1">
+                            <p>📂 Categoría: <span th:text="${transaction.category}"></span></p>
+                            <p>💳 Cuenta: <span th:text="${transaction.account.name}"></span></p>
+                            <p>👤 Registrado por: <span th:text="${transaction.user.realName}"></span></p>
+                            <p>📅 Fecha: <span th:text="${#temporals.format(transaction.date, 'dd/MM/yyyy')}"></span></p>
+                        </div>
+                    </div>
+
+                    <!-- Monto y acciones -->
+                    <div class="text-right ml-6">
+                        <p th:if="${transaction.type.toString() == 'INCOME'}"
+                           class="text-2xl font-bold text-emerald-500 mb-2"
+                           th:text="'+' + ${#numbers.formatDecimal(transaction.amount, 1, 2)} + ' €'"></p>
+                        <p th:if="${transaction.type.toString() == 'EXPENSE'}"
+                           class="text-2xl font-bold text-red-500 mb-2"
+                           th:text="'-' + ${#numbers.formatDecimal(transaction.amount, 1, 2)} + ' €'"></p>
+
+                        <!-- Botón Eliminar (solo ADMIN) -->
+                        <form th:if="${isAdmin}" th:action="@{/transactions/delete/{id}(id=${transaction.id})}" method="post"
+                              onsubmit="return confirm('¿Estás seguro de eliminar esta transacción?');">
+                            <button type="submit"
+                                    class="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold py-1 px-3 rounded transition duration-200">
+                                Eliminar
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAMFIN - Miembros de la Familia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen">
+
+<!-- Header -->
+<header class="bg-zinc-900 border-b border-zinc-800 p-4">
+    <div class="container mx-auto flex justify-between items-center">
+        <h1 class="text-2xl font-bold text-emerald-500">FAMFIN</h1>
+        <nav class="space-x-4">
+            <a th:href="@{/dashboard}" class="text-zinc-400 hover:text-zinc-300">Dashboard</a>
+            <a th:href="@{/accounts}" class="text-zinc-400 hover:text-zinc-300">Cuentas</a>
+            <a th:href="@{/transactions}" class="text-zinc-400 hover:text-zinc-300">Transacciones</a>
+            <a th:href="@{/members}" class="text-emerald-400 hover:text-emerald-300">Miembros</a>
+            <form th:action="@{/logout}" method="post" class="inline">
+                <button type="submit" class="text-red-400 hover:text-red-300">Salir</button>
+            </form>
+        </nav>
+    </div>
+</header>
+
+<!-- Main Content -->
+<main class="container mx-auto p-6">
+
+    <!-- Título y Botón Añadir -->
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-3xl font-bold">Miembros de la Familia</h2>
+        <a th:if="${isAdmin}"
+           th:href="@{/members/add}"
+           class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 px-4 rounded transition duration-200">
+            + Añadir Miembro
+        </a>
+    </div>
+
+    <!-- Mensajes de éxito/error -->
+    <div th:if="${success}" class="bg-emerald-900/30 border border-emerald-500 text-emerald-300 px-4 py-3 rounded mb-4" th:text="${success}"></div>
+    <div th:if="${error}" class="bg-red-900/30 border border-red-500 text-red-300 px-4 py-3 rounded mb-4" th:text="${error}"></div>
+
+    <!-- Lista de Miembros -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div th:each="member : ${members}" class="bg-zinc-900 border border-zinc-800 rounded-lg p-6">
+
+            <!-- Avatar -->
+            <div class="flex items-center mb-4">
+                <div class="w-16 h-16 bg-emerald-600 rounded-full flex items-center justify-center text-2xl font-bold">
+                    <span th:text="${#strings.substring(member.realName, 0, 1)}"></span>
+                </div>
+                <div class="ml-4">
+                    <h3 class="text-xl font-bold" th:text="${member.realName}"></h3>
+                    <p class="text-zinc-400 text-sm" th:text="'@' + ${member.username}"></p>
+                </div>
+            </div>
+
+            <!-- Rol -->
+            <div class="mb-4">
+                    <span th:if="${member.role.toString() == 'ADMIN'}"
+                          class="bg-emerald-900/50 text-emerald-400 px-3 py-1 rounded-full text-sm font-semibold">
+                        👑 Administrador
+                    </span>
+                <span th:if="${member.role.toString() == 'MEMBER'}"
+                      class="bg-blue-900/50 text-blue-400 px-3 py-1 rounded-full text-sm font-semibold">
+                        👤 Miembro
+                    </span>
+            </div>
+
+            <!-- Información -->
+            <div class="text-sm text-zinc-500">
+                <p>Miembro desde: <span th:text="${#temporals.format(member.createdAt, 'dd/MM/yyyy')}"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mensaje si no hay miembros -->
+    <div th:if="${#lists.isEmpty(members)}" class="bg-zinc-900 border border-zinc-800 rounded-lg p-8 text-center">
+        <p class="text-zinc-500">No hay miembros en esta familia.</p>
+    </div>
+
+</main>
+
+</body>
+</html>

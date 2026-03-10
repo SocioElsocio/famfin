@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAMFIN - Iniciar Sesión</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen flex items-center justify-center">
+
+<div class="w-full max-w-md">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-lg p-8 shadow-2xl">
+
+        <!-- Logo y Título -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-emerald-500">FAMFIN</h1>
+            <p class="text-zinc-400 mt-2">Finanzas Familiares Colaborativas</p>
+        </div>
+
+        <!-- Mensajes de éxito/error -->
+        <div th:if="${param.logout}" class="bg-emerald-900/30 border border-emerald-500 text-emerald-300 px-4 py-3 rounded mb-4">
+            Has cerrado sesión exitosamente.
+        </div>
+
+        <div th:if="${param.error}" class="bg-red-900/30 border border-red-500 text-red-300 px-4 py-3 rounded mb-4">
+            Usuario o contraseña incorrectos.
+        </div>
+
+        <div th:if="${success}" class="bg-emerald-900/30 border border-emerald-500 text-emerald-300 px-4 py-3 rounded mb-4" th:text="${success}"></div>
+
+        <!-- Formulario de Login -->
+        <form th:action="@{/login}" method="post">
+
+            <div class="mb-4">
+                <label for="username" class="block text-zinc-300 mb-2">Usuario</label>
+                <input type="text"
+                       id="username"
+                       name="username"
+                       required
+                       class="w-full px-4 py-2 bg-zinc-800 border border-zinc-700 rounded focus:outline-none focus:border-emerald-500 text-zinc-100">
+            </div>
+
+            <div class="mb-6">
+                <label for="password" class="block text-zinc-300 mb-2">Contraseña</label>
+                <input type="password"
+                       id="password"
+                       name="password"
+                       required
+                       class="w-full px-4 py-2 bg-zinc-800 border border-zinc-700 rounded focus:outline-none focus:border-emerald-500 text-zinc-100">
+            </div>
+
+            <button type="submit"
+                    class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 px-4 rounded transition duration-200">
+                Iniciar Sesión
+            </button>
+        </form>
+
+        <!-- Enlace a Registro -->
+        <div class="mt-6 text-center">
+            <p class="text-zinc-400">
+                ¿No tienes cuenta?
+                <a th:href="@{/register}" class="text-emerald-500 hover:text-emerald-400">Regístrate aquí</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

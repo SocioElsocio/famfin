@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAMFIN - Cuentas de Ahorro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen">
+
+<!-- Header -->
+<header class="bg-zinc-900 border-b border-zinc-800 p-4">
+    <div class="container mx-auto flex justify-between items-center">
+        <h1 class="text-2xl font-bold text-emerald-500">FAMFIN</h1>
+        <nav class="space-x-4">
+            <a th:href="@{/dashboard}" class="text-zinc-400 hover:text-zinc-300">Dashboard</a>
+            <a th:href="@{/accounts}" class="text-emerald-400 hover:text-emerald-300">Cuentas</a>
+            <a th:href="@{/transactions}" class="text-zinc-400 hover:text-zinc-300">Transacciones</a>
+            <a th:href="@{/members}" class="text-zinc-400 hover:text-zinc-300">Miembros</a>
+            <form th:action="@{/logout}" method="post" class="inline">
+                <button type="submit" class="text-red-400 hover:text-red-300">Salir</button>
+            </form>
+        </nav>
+    </div>
+</header>
+
+<!-- Main Content -->
+<main class="container mx-auto p-6">
+
+    <!-- Título y Botón Añadir -->
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-3xl font-bold">Cuentas de Ahorro</h2>
+        <a th:if="${isAdmin}"
+           th:href="@{/accounts/add}"
+           class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 px-4 rounded transition duration-200">
+            + Crear Cuenta
+        </a>
+    </div>
+
+    <!-- Mensajes de éxito/error -->
+    <div th:if="${success}" class="bg-emerald-900/30 border border-emerald-500 text-emerald-300 px-4 py-3 rounded mb-4" th:text="${success}"></div>
+    <div th:if="${error}" class="bg-red-900/30 border border-red-500 text-red-300 px-4 py-3 rounded mb-4" th:text="${error}"></div>
+
+    <!-- Lista de Cuentas -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div th:each="account : ${accounts}" class="bg-zinc-900 border border-zinc-800 rounded-lg p-6 relative">
+
+            <!-- Icono según tipo -->
+            <div class="absolute top-4 right-4 text-3xl">
+                <span th:if="${account.type.toString() == 'BANK'}">🏦</span>
+                <span th:if="${account.type.toString() == 'PHYSICAL'}">💰</span>
+            </div>
+
+            <!-- Nombre de la cuenta -->
+            <h3 class="text-xl font-bold mb-2" th:text="${account.name}"></h3>
+
+            <!-- Tipo -->
+            <p class="text-zinc-400 text-sm mb-4">
+                <span th:if="${account.type.toString() == 'BANK'}">Cuenta Bancaria</span>
+                <span th:if="${account.type.toString() == 'PHYSICAL'}">Efectivo/Hucha</span>
+            </p>
+
+            <!-- Balance Inicial -->
+            <div class="mb-2">
+                <p class="text-zinc-500 text-sm">Balance Inicial:</p>
+                <p class="text-zinc-300 font-semibold" th:text="${#numbers.formatDecimal(account.initialBalance, 1, 2)} + ' €'"></p>
+            </div>
+
+            <!-- Balance Actual -->
+            <div class="mb-4">
+                <p class="text-zinc-500 text-sm">Balance Actual:</p>
+                <p class="text-2xl font-bold text-emerald-500" th:text="${#numbers.formatDecimal(account.currentBalance, 1, 2)} + ' €'"></p>
+            </div>
+
+            <!-- Fecha de creación -->
+            <p class="text-zinc-600 text-xs mb-4">
+                Creada: <span th:text="${#temporals.format(account.createdAt, 'dd/MM/yyyy')}"></span>
+            </p>
+
+            <!-- Botón Eliminar (solo ADMIN) -->
+            <form th:if="${isAdmin}" th:action="@{/accounts/delete/{id}(id=${account.id})}" method="post"
+                  onsubmit="return confirm('¿Estás seguro de eliminar esta cuenta? Se eliminarán todas sus transacciones.');">
+                <button type="submit"
+                        class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded transition duration-200">
+                    Eliminar Cuenta
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Mensaje si no hay cuentas -->
+    <div th:if="${#lists.isEmpty(accounts)}" class="bg-zinc-900 border border-zinc-800 rounded-lg p-8 text-center">
+        <p class="text-zinc-500 mb-4">No hay cuentas de ahorro creadas.</p>
+        <a th:if="${isAdmin}"
+           th:href="@{/accounts/add}"
+           class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 px-4 rounded transition duration-200 inline-block">
+            Crear Primera Cuenta
+        </a>
+    </div>
+
+</main>
+
+</body>
+</html>

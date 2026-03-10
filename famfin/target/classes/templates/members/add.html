@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAMFIN - Añadir Miembro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen">
+
+<!-- Header -->
+<header class="bg-zinc-900 border-b border-zinc-800 p-4">
+    <div class="container mx-auto flex justify-between items-center">
+        <h1 class="text-2xl font-bold text-emerald-500">FAMFIN</h1>
+        <nav class="space-x-4">
+            <a th:href="@{/dashboard}" class="text-zinc-400 hover:text-zinc-300">Dashboard</a>
+            <a th:href="@{/accounts}" class="text-zinc-400 hover:text-zinc-300">Cuentas</a>
+            <a th:href="@{/transactions}" class="text-zinc-400 hover:text-zinc-300">Transacciones</a>
+            <a th:href="@{/members}" class="text-emerald-400 hover:text-emerald-300">Miembros</a>
+            <form th:action="@{/logout}" method="post" class="inline">
+                <button type="submit" class="text-red-400 hover:text-red-300">Salir</button>
+            </form>
+        </nav>
+    </div>
+</header>
+
+<!-- Main Content -->
+<main class="container mx-auto p-6 max-w-2xl">
+
+    <div class="bg-zinc-900 border border-zinc-800 rounded-lg p-8">
+
+        <h2 class="text-3xl font-bold mb-6">Añadir Nuevo Miembro</h2>
+
+        <!-- Mensaje de error -->
+        <div th:if="${error}" class="bg-red-900/30 border border-red-500 text-red-300 px-4 py-3 rounded mb-4" th:text="${error}"></div>
+
+        <!-- Formulario -->
+        <form th:action="@{/members/add}" th:object="${memberRegisterDTO}" method="post">
+
+            <div class="mb-4">
+                <label for="realName" class="block text-zinc-300 mb-2">Nombre Completo</label>
+                <input type="text"
+                       id="realName"
+                       th:field="*{realName}"
+                       required
+                       class="w-full px-4 py-2 bg-zinc-800 border border-zinc-700 rounded focus:outline-none focus:border-emerald-500 text-zinc-100"
+                       placeholder="Ej: María García">
+                <p th:if="${#fields.hasErrors('realName')}" th:errors="*{realName}" class="text-red-400 text-sm mt-1"></p>
+            </div>
+
+            <div class="mb-4">
+                <label for="username" class="block text-zinc-300 mb-2">Nombre de Usuario</label>
+                <input type="text"
+                       id="username"
+                       th:field="*{username}"
+                       required
+                       class="w-full px-4 py-2 bg-zinc-800 border border-zinc-700 rounded focus:outline-none focus:border-emerald-500 text-zinc-100"
+                       placeholder="Ej: maria">
+                <p th:if="${#fields.hasErrors('username')}" th:errors="*{username}" class="text-red-400 text-sm mt-1"></p>
+            </div>
+
+            <div class="mb-6">
+                <label for="password" class="block text-zinc-300 mb-2">Contraseña</label>
+                <input type="password"
+                       id="password"
+                       th:field="*{password}"
+                       required
+                       class="w-full px-4 py-2 bg-zinc-800 border border-zinc-700 rounded focus:outline-none focus:border-emerald-500 text-zinc-100"
+                       placeholder="Mínimo 6 caracteres">
+                <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="text-red-400 text-sm mt-1"></p>
+            </div>
+
+            <div class="flex space-x-4">
+                <button type="submit"
+                        class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 px-4 rounded transition duration-200">
+                    Añadir Miembro
+                </button>
+                <a th:href="@{/members}"
+                   class="flex-1 bg-zinc-700 hover:bg-zinc-600 text-white font-semibold py-2 px-4 rounded transition duration-200 text-center">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+
+    </div>
+
+</main>
+
+</body>
+</html>

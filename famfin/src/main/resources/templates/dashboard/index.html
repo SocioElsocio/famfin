@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAMFIN - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen">
+
+<!-- Header -->
+<header class="bg-zinc-900 border-b border-zinc-800 p-4">
+    <div class="container mx-auto flex justify-between items-center">
+        <h1 class="text-2xl font-bold text-emerald-500">FAMFIN</h1>
+        <nav class="space-x-4">
+            <a th:href="@{/dashboard}" class="text-emerald-400 hover:text-emerald-300">Dashboard</a>
+            <a th:href="@{/accounts}" class="text-zinc-400 hover:text-zinc-300">Cuentas</a>
+            <a th:href="@{/transactions}" class="text-zinc-400 hover:text-zinc-300">Transacciones</a>
+            <a th:href="@{/members}" class="text-zinc-400 hover:text-zinc-300">Miembros</a>
+            <form th:action="@{/logout}" method="post" class="inline">
+                <button type="submit" class="text-red-400 hover:text-red-300">Salir</button>
+            </form>
+        </nav>
+    </div>
+</header>
+
+<!-- Main Content -->
+<main class="container mx-auto p-6">
+
+    <!-- Bienvenida -->
+    <div class="mb-8">
+        <h2 class="text-3xl font-bold" th:text="'¡Hola, ' + ${user.realName} + '!'"></h2>
+        <p class="text-zinc-400" th:text="'Familia: ' + ${user.family.name}"></p>
+        <p class="text-zinc-500 text-sm" th:text="'Rol: ' + ${user.role}"></p>
+    </div>
+
+    <!-- Resumen Financiero -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+
+        <!-- Balance Total -->
+        <div class="bg-zinc-900 border border-emerald-700 rounded-lg p-6">
+            <h3 class="text-zinc-400 text-sm mb-2">Balance Total</h3>
+            <p class="text-3xl font-bold text-emerald-500" th:text="${#numbers.formatDecimal(totalBalance, 1, 2)} + ' €'"></p>
+        </div>
+
+        <!-- Ingresos -->
+        <div class="bg-zinc-900 border border-blue-700 rounded-lg p-6">
+            <h3 class="text-zinc-400 text-sm mb-2">Ingresos Totales</h3>
+            <p class="text-3xl font-bold text-blue-500" th:text="${#numbers.formatDecimal(totalIncome, 1, 2)} + ' €'"></p>
+        </div>
+
+        <!-- Gastos -->
+        <div class="bg-zinc-900 border border-red-700 rounded-lg p-6">
+            <h3 class="text-zinc-400 text-sm mb-2">Gastos Totales</h3>
+            <p class="text-3xl font-bold text-red-500" th:text="${#numbers.formatDecimal(totalExpense, 1, 2)} + ' €'"></p>
+        </div>
+    </div>
+
+    <!-- Cuentas de Ahorro -->
+    <div class="bg-zinc-900 border border-zinc-800 rounded-lg p-6 mb-8">
+        <h3 class="text-xl font-bold mb-4">Cuentas de Ahorro</h3>
+
+        <div th:if="${#lists.isEmpty(accounts)}" class="text-zinc-500">
+            No hay cuentas creadas.
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div th:each="account : ${accounts}" class="bg-zinc-800 border border-zinc-700 rounded p-4">
+                <h4 class="font-bold" th:text="${account.name}"></h4>
+                <p class="text-zinc-400 text-sm" th:text="${account.type}"></p>
+                <p class="text-emerald-500 font-bold mt-2" th:text="${#numbers.formatDecimal(account.currentBalance, 1, 2)} + ' €'"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transacciones Recientes -->
+    <div class="bg-zinc-900 border border-zinc-800 rounded-lg p-6">
+        <h3 class="text-xl font-bold mb-4">Transacciones Recientes</h3>
+
+        <div th:if="${#lists.isEmpty(recentTransactions)}" class="text-zinc-500">
+            No hay transacciones registradas.
+        </div>
+
+        <div class="space-y-3">
+            <div th:each="transaction : ${recentTransactions}" class="bg-zinc-800 border border-zinc-700 rounded p-4 flex justify-between items-center">
+                <div>
+                    <h4 class="font-bold" th:text="${transaction.title}"></h4>
+                    <p class="text-zinc-400 text-sm" th:text="${transaction.category} + ' - ' + ${#temporals.format(transaction.date, 'dd/MM/yyyy')}"></p>
+                    <p class="text-zinc-500 text-xs" th:text="'Por: ' + ${transaction.user.realName}"></p>
+                </div>
+                <div>
+                    <p th:if="${transaction.type.toString() == 'INCOME'}"
+                       class="text-emerald-500 font-bold"
+                       th:text="'+' + ${#numbers.formatDecimal(transaction.amount, 1, 2)} + ' €'"></p>
+                    <p th:if="${transaction.type.toString() == 'EXPENSE'}"
+                       class="text-red-500 font-bold"
+                       th:text="'-' + ${#numbers.formatDecimal(transaction.amount, 1, 2)} + ' €'"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+</body>
+</html>
